@@ -486,12 +486,13 @@ int32_t batuin_tls_write_within(
     }
 }
 
-void batuin_tls_close(uint32_t slot, uint32_t gen) {
+// Frees the slot and returns its socket, still open, or -1.
+static int free_slot(uint32_t slot, uint32_t gen) {
     pthread_mutex_lock(&g_slots_mu);
     TlsSlot *s = lookup_slot_locked(slot, gen);
     if (!s || s->closing) {
         pthread_mutex_unlock(&g_slots_mu);
-        return;
+        return -1;
     }
     s->closing = 1;
     while (s->active_ops > 0) {
@@ -516,9 +517,19 @@ void batuin_tls_close(uint32_t slot, uint32_t gen) {
     if (ctx) {
         SSL_CTX_free(ctx);
     }
+    return fd;
+}
+
+void batuin_tls_close(uint32_t slot, uint32_t gen) {
+    int fd = free_slot(slot, gen);
     if (fd >= 0) {
         close(fd);
     }
+}
+
+// For a failed connect: the caller still owns the socket.
+void batuin_tls_release(uint32_t slot, uint32_t gen) {
+    (void)free_slot(slot, gen);
 }
 
 void batuin_tls_last_error(

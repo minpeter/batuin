@@ -27,19 +27,19 @@ pub enum ThemeMeaning {
 
 @derive(Copy)
 pub struct ThemeStyle {
-    pub fg: tui.Color,
+    pub fg: ui.tokens.PackedColor,
     pub bold: bool,
 }
 
 pub fn ThemeStyle.default() -> ThemeStyle {
-    ThemeStyle { fg: tui.Color.default(), bold: false }
+    ThemeStyle { fg: ui.tokens.PackedColor.default(), bold: false }
 }
 
-pub fn ThemeStyle.fg_only(c: tui.Color) -> ThemeStyle {
+pub fn ThemeStyle.fg_only(c: ui.tokens.PackedColor) -> ThemeStyle {
     ThemeStyle { fg: c, bold: false }
 }
 
-pub fn ThemeStyle.fg_bold(c: tui.Color) -> ThemeStyle {
+pub fn ThemeStyle.fg_bold(c: ui.tokens.PackedColor) -> ThemeStyle {
     ThemeStyle { fg: c, bold: true }
 }
 
@@ -143,7 +143,7 @@ pub fn Theme.as_style(t: Theme, m: ThemeMeaning) -> ThemeStyle {
     t.styles[theme_meaning_index(resolved)]
 }
 
-pub fn Theme.color(t: Theme, m: ThemeMeaning) -> tui.Color {
+pub fn Theme.color(t: Theme, m: ThemeMeaning) -> ui.tokens.PackedColor {
     t.as_style(m).fg
 }
 
@@ -181,7 +181,7 @@ priv fn theme_parse_u8_dec(s: str) -> Option<u8> {
 }
 
 /// Parses `@AnsiName`, `@ansi(N)`, `@rgb(r,g,b)` (supporting both PascalCase and snake_case).
-priv fn parse_ansi_color_name(raw_after_at: str) -> Option<tui.Color> {
+priv fn parse_ansi_color_name(raw_after_at: str) -> Option<ui.tokens.PackedColor> {
     let trimmed = raw_after_at.trim()
     if trimmed.len() == 0u64 { return .None }
     let lower = theme_ascii_lower(trimmed)
@@ -189,12 +189,12 @@ priv fn parse_ansi_color_name(raw_after_at: str) -> Option<tui.Color> {
     // Support `@ansi(N)` / `@ansi_(N)` / `@ansivalue(N)`
     if lower.starts_with("ansi(") && lower.ends_with(")") {
         let inner = lower[5..(lower.len() - 1u64)]
-        if theme_parse_u8_dec(inner) is .Some(n) { return .Some(tui.Color.palette(n)) }
+        if theme_parse_u8_dec(inner) is .Some(n) { return .Some(ui.tokens.PackedColor.palette(n)) }
         return .None
     }
     if lower.starts_with("ansi_(") && lower.ends_with(")") {
         let inner = lower[6..(lower.len() - 1u64)]
-        if theme_parse_u8_dec(inner) is .Some(n) { return .Some(tui.Color.palette(n)) }
+        if theme_parse_u8_dec(inner) is .Some(n) { return .Some(ui.tokens.PackedColor.palette(n)) }
         return .None
     }
     // Support `@rgb(r,g,b)` / `@rgb_(r,g,b)`
@@ -212,181 +212,181 @@ priv fn parse_ansi_color_name(raw_after_at: str) -> Option<tui.Color> {
             let g_opt = theme_parse_u8_dec(parts[1])
             let b_opt = theme_parse_u8_dec(parts[2])
             if r_opt is .Some(r) && g_opt is .Some(g) && b_opt is .Some(b) {
-                return .Some(tui.Color.rgb(r, g, b))
+                return .Some(ui.tokens.PackedColor.rgb(r, g, b))
             }
         }
         return .None
     }
 
     let k = theme_norm_key(trimmed)
-    if k == "reset" || k == "default" { return .Some(tui.Color.default()) }
-    if k == "black" { return .Some(tui.Color.palette(0u8)) }
-    if k == "darkred" { return .Some(tui.Color.palette(1u8)) }
-    if k == "darkgreen" { return .Some(tui.Color.palette(2u8)) }
-    if k == "darkyellow" { return .Some(tui.Color.palette(3u8)) }
-    if k == "darkblue" { return .Some(tui.Color.palette(4u8)) }
-    if k == "darkmagenta" { return .Some(tui.Color.palette(5u8)) }
-    if k == "darkcyan" { return .Some(tui.Color.palette(6u8)) }
-    if k == "grey" || k == "gray" { return .Some(tui.Color.palette(7u8)) }
-    if k == "darkgrey" || k == "darkgray" { return .Some(tui.Color.palette(8u8)) }
-    if k == "red" { return .Some(tui.Color.palette(9u8)) }
-    if k == "green" { return .Some(tui.Color.palette(10u8)) }
-    if k == "yellow" { return .Some(tui.Color.palette(11u8)) }
-    if k == "blue" { return .Some(tui.Color.palette(12u8)) }
-    if k == "magenta" { return .Some(tui.Color.palette(13u8)) }
-    if k == "cyan" { return .Some(tui.Color.palette(14u8)) }
-    if k == "white" { return .Some(tui.Color.palette(15u8)) }
+    if k == "reset" || k == "default" { return .Some(ui.tokens.PackedColor.default()) }
+    if k == "black" { return .Some(ui.tokens.PackedColor.palette(0u8)) }
+    if k == "darkred" { return .Some(ui.tokens.PackedColor.palette(1u8)) }
+    if k == "darkgreen" { return .Some(ui.tokens.PackedColor.palette(2u8)) }
+    if k == "darkyellow" { return .Some(ui.tokens.PackedColor.palette(3u8)) }
+    if k == "darkblue" { return .Some(ui.tokens.PackedColor.palette(4u8)) }
+    if k == "darkmagenta" { return .Some(ui.tokens.PackedColor.palette(5u8)) }
+    if k == "darkcyan" { return .Some(ui.tokens.PackedColor.palette(6u8)) }
+    if k == "grey" || k == "gray" { return .Some(ui.tokens.PackedColor.palette(7u8)) }
+    if k == "darkgrey" || k == "darkgray" { return .Some(ui.tokens.PackedColor.palette(8u8)) }
+    if k == "red" { return .Some(ui.tokens.PackedColor.palette(9u8)) }
+    if k == "green" { return .Some(ui.tokens.PackedColor.palette(10u8)) }
+    if k == "yellow" { return .Some(ui.tokens.PackedColor.palette(11u8)) }
+    if k == "blue" { return .Some(ui.tokens.PackedColor.palette(12u8)) }
+    if k == "magenta" { return .Some(ui.tokens.PackedColor.palette(13u8)) }
+    if k == "cyan" { return .Some(ui.tokens.PackedColor.palette(14u8)) }
+    if k == "white" { return .Some(ui.tokens.PackedColor.palette(15u8)) }
     .None
 }
 
 /// Complete standard CSS3 / X11 named color table (148 names, case-insensitive).
-priv fn lookup_css_named_color(name: str) -> Option<tui.Color> {
+priv fn lookup_css_named_color(name: str) -> Option<ui.tokens.PackedColor> {
     let k = theme_ascii_lower(name.trim())
-    if k == "aliceblue" { return .Some(tui.Color.rgb(240u8, 248u8, 255u8)) }
-    if k == "antiquewhite" { return .Some(tui.Color.rgb(250u8, 235u8, 215u8)) }
-    if k == "aqua" || k == "cyan" { return .Some(tui.Color.rgb(0u8, 255u8, 255u8)) }
-    if k == "aquamarine" { return .Some(tui.Color.rgb(127u8, 255u8, 212u8)) }
-    if k == "azure" { return .Some(tui.Color.rgb(240u8, 255u8, 255u8)) }
-    if k == "beige" { return .Some(tui.Color.rgb(245u8, 245u8, 220u8)) }
-    if k == "bisque" { return .Some(tui.Color.rgb(255u8, 228u8, 196u8)) }
-    if k == "black" { return .Some(tui.Color.rgb(0u8, 0u8, 0u8)) }
-    if k == "blanchedalmond" { return .Some(tui.Color.rgb(255u8, 235u8, 205u8)) }
-    if k == "blue" { return .Some(tui.Color.rgb(0u8, 0u8, 255u8)) }
-    if k == "blueviolet" { return .Some(tui.Color.rgb(138u8, 43u8, 226u8)) }
-    if k == "brown" { return .Some(tui.Color.rgb(165u8, 42u8, 42u8)) }
-    if k == "burlywood" { return .Some(tui.Color.rgb(222u8, 184u8, 135u8)) }
-    if k == "cadetblue" { return .Some(tui.Color.rgb(95u8, 158u8, 160u8)) }
-    if k == "chartreuse" { return .Some(tui.Color.rgb(127u8, 255u8, 0u8)) }
-    if k == "chocolate" { return .Some(tui.Color.rgb(210u8, 105u8, 30u8)) }
-    if k == "coral" { return .Some(tui.Color.rgb(255u8, 127u8, 80u8)) }
-    if k == "cornflowerblue" { return .Some(tui.Color.rgb(100u8, 149u8, 237u8)) }
-    if k == "cornsilk" { return .Some(tui.Color.rgb(255u8, 248u8, 220u8)) }
-    if k == "crimson" { return .Some(tui.Color.rgb(220u8, 20u8, 60u8)) }
-    if k == "darkblue" { return .Some(tui.Color.rgb(0u8, 0u8, 139u8)) }
-    if k == "darkcyan" { return .Some(tui.Color.rgb(0u8, 139u8, 139u8)) }
-    if k == "darkgoldenrod" { return .Some(tui.Color.rgb(184u8, 134u8, 11u8)) }
-    if k == "darkgray" || k == "darkgrey" { return .Some(tui.Color.rgb(169u8, 169u8, 169u8)) }
-    if k == "darkgreen" { return .Some(tui.Color.rgb(0u8, 100u8, 0u8)) }
-    if k == "darkkhaki" { return .Some(tui.Color.rgb(189u8, 183u8, 107u8)) }
-    if k == "darkmagenta" { return .Some(tui.Color.rgb(139u8, 0u8, 139u8)) }
-    if k == "darkolivegreen" { return .Some(tui.Color.rgb(85u8, 107u8, 47u8)) }
-    if k == "darkorange" { return .Some(tui.Color.rgb(255u8, 140u8, 0u8)) }
-    if k == "darkorchid" { return .Some(tui.Color.rgb(153u8, 50u8, 204u8)) }
-    if k == "darkred" { return .Some(tui.Color.rgb(139u8, 0u8, 0u8)) }
-    if k == "darksalmon" { return .Some(tui.Color.rgb(233u8, 150u8, 122u8)) }
-    if k == "darkseagreen" { return .Some(tui.Color.rgb(143u8, 188u8, 143u8)) }
-    if k == "darkslateblue" { return .Some(tui.Color.rgb(72u8, 61u8, 139u8)) }
-    if k == "darkslategray" || k == "darkslategrey" { return .Some(tui.Color.rgb(47u8, 79u8, 79u8)) }
-    if k == "darkturquoise" { return .Some(tui.Color.rgb(0u8, 206u8, 209u8)) }
-    if k == "darkviolet" { return .Some(tui.Color.rgb(148u8, 0u8, 211u8)) }
-    if k == "deeppink" { return .Some(tui.Color.rgb(255u8, 20u8, 147u8)) }
-    if k == "deepskyblue" { return .Some(tui.Color.rgb(0u8, 191u8, 255u8)) }
-    if k == "dimgray" || k == "dimgrey" { return .Some(tui.Color.rgb(105u8, 105u8, 105u8)) }
-    if k == "dodgerblue" { return .Some(tui.Color.rgb(30u8, 144u8, 255u8)) }
-    if k == "firebrick" { return .Some(tui.Color.rgb(178u8, 34u8, 34u8)) }
-    if k == "floralwhite" { return .Some(tui.Color.rgb(255u8, 250u8, 240u8)) }
-    if k == "forestgreen" { return .Some(tui.Color.rgb(34u8, 139u8, 34u8)) }
-    if k == "fuchsia" || k == "magenta" { return .Some(tui.Color.rgb(255u8, 0u8, 255u8)) }
-    if k == "gainsboro" { return .Some(tui.Color.rgb(220u8, 220u8, 220u8)) }
-    if k == "ghostwhite" { return .Some(tui.Color.rgb(248u8, 248u8, 255u8)) }
-    if k == "gold" { return .Some(tui.Color.rgb(255u8, 215u8, 0u8)) }
-    if k == "goldenrod" { return .Some(tui.Color.rgb(218u8, 165u8, 32u8)) }
-    if k == "gray" || k == "grey" { return .Some(tui.Color.rgb(128u8, 128u8, 128u8)) }
-    if k == "green" { return .Some(tui.Color.rgb(0u8, 128u8, 0u8)) }
-    if k == "greenyellow" { return .Some(tui.Color.rgb(173u8, 255u8, 47u8)) }
-    if k == "honeydew" { return .Some(tui.Color.rgb(240u8, 255u8, 240u8)) }
-    if k == "hotpink" { return .Some(tui.Color.rgb(255u8, 105u8, 180u8)) }
-    if k == "indianred" { return .Some(tui.Color.rgb(205u8, 92u8, 92u8)) }
-    if k == "indigo" { return .Some(tui.Color.rgb(75u8, 0u8, 130u8)) }
-    if k == "ivory" { return .Some(tui.Color.rgb(255u8, 255u8, 240u8)) }
-    if k == "khaki" { return .Some(tui.Color.rgb(240u8, 230u8, 140u8)) }
-    if k == "lavender" { return .Some(tui.Color.rgb(230u8, 230u8, 250u8)) }
-    if k == "lavenderblush" { return .Some(tui.Color.rgb(255u8, 240u8, 245u8)) }
-    if k == "lawngreen" { return .Some(tui.Color.rgb(124u8, 252u8, 0u8)) }
-    if k == "lemonchiffon" { return .Some(tui.Color.rgb(255u8, 250u8, 205u8)) }
-    if k == "lightblue" { return .Some(tui.Color.rgb(173u8, 216u8, 230u8)) }
-    if k == "lightcoral" { return .Some(tui.Color.rgb(240u8, 128u8, 128u8)) }
-    if k == "lightcyan" { return .Some(tui.Color.rgb(224u8, 255u8, 255u8)) }
-    if k == "lightgoldenrodyellow" { return .Some(tui.Color.rgb(250u8, 250u8, 210u8)) }
-    if k == "lightgray" || k == "lightgrey" { return .Some(tui.Color.rgb(211u8, 211u8, 211u8)) }
-    if k == "lightgreen" { return .Some(tui.Color.rgb(144u8, 238u8, 144u8)) }
-    if k == "lightpink" { return .Some(tui.Color.rgb(255u8, 182u8, 193u8)) }
-    if k == "lightsalmon" { return .Some(tui.Color.rgb(255u8, 160u8, 122u8)) }
-    if k == "lightseagreen" { return .Some(tui.Color.rgb(32u8, 178u8, 170u8)) }
-    if k == "lightskyblue" { return .Some(tui.Color.rgb(135u8, 206u8, 250u8)) }
-    if k == "lightslategray" || k == "lightslategrey" { return .Some(tui.Color.rgb(119u8, 136u8, 153u8)) }
-    if k == "lightsteelblue" { return .Some(tui.Color.rgb(176u8, 196u8, 222u8)) }
-    if k == "lightyellow" { return .Some(tui.Color.rgb(255u8, 255u8, 224u8)) }
-    if k == "lime" { return .Some(tui.Color.rgb(0u8, 255u8, 0u8)) }
-    if k == "limegreen" { return .Some(tui.Color.rgb(50u8, 205u8, 50u8)) }
-    if k == "linen" { return .Some(tui.Color.rgb(250u8, 240u8, 230u8)) }
-    if k == "maroon" { return .Some(tui.Color.rgb(128u8, 0u8, 0u8)) }
-    if k == "mediumaquamarine" { return .Some(tui.Color.rgb(102u8, 205u8, 170u8)) }
-    if k == "mediumblue" { return .Some(tui.Color.rgb(0u8, 0u8, 205u8)) }
-    if k == "mediumorchid" { return .Some(tui.Color.rgb(186u8, 85u8, 211u8)) }
-    if k == "mediumpurple" { return .Some(tui.Color.rgb(147u8, 112u8, 219u8)) }
-    if k == "mediumseagreen" { return .Some(tui.Color.rgb(60u8, 179u8, 113u8)) }
-    if k == "mediumslateblue" { return .Some(tui.Color.rgb(123u8, 104u8, 238u8)) }
-    if k == "mediumspringgreen" { return .Some(tui.Color.rgb(0u8, 250u8, 154u8)) }
-    if k == "mediumturquoise" { return .Some(tui.Color.rgb(72u8, 209u8, 204u8)) }
-    if k == "mediumvioletred" { return .Some(tui.Color.rgb(199u8, 21u8, 133u8)) }
-    if k == "midnightblue" { return .Some(tui.Color.rgb(25u8, 25u8, 112u8)) }
-    if k == "mintcream" { return .Some(tui.Color.rgb(245u8, 255u8, 250u8)) }
-    if k == "mistyrose" { return .Some(tui.Color.rgb(255u8, 228u8, 225u8)) }
-    if k == "moccasin" { return .Some(tui.Color.rgb(255u8, 228u8, 181u8)) }
-    if k == "navajowhite" { return .Some(tui.Color.rgb(255u8, 222u8, 173u8)) }
-    if k == "navy" { return .Some(tui.Color.rgb(0u8, 0u8, 128u8)) }
-    if k == "oldlace" { return .Some(tui.Color.rgb(253u8, 245u8, 230u8)) }
-    if k == "olive" { return .Some(tui.Color.rgb(128u8, 128u8, 0u8)) }
-    if k == "olivedrab" { return .Some(tui.Color.rgb(107u8, 142u8, 35u8)) }
-    if k == "orange" { return .Some(tui.Color.rgb(255u8, 165u8, 0u8)) }
-    if k == "orangered" { return .Some(tui.Color.rgb(255u8, 69u8, 0u8)) }
-    if k == "orchid" { return .Some(tui.Color.rgb(218u8, 112u8, 214u8)) }
-    if k == "palegoldenrod" { return .Some(tui.Color.rgb(238u8, 232u8, 170u8)) }
-    if k == "palegreen" { return .Some(tui.Color.rgb(152u8, 251u8, 152u8)) }
-    if k == "paleturquoise" { return .Some(tui.Color.rgb(175u8, 238u8, 238u8)) }
-    if k == "palevioletred" { return .Some(tui.Color.rgb(219u8, 112u8, 147u8)) }
-    if k == "papayawhip" { return .Some(tui.Color.rgb(255u8, 239u8, 213u8)) }
-    if k == "peachpuff" { return .Some(tui.Color.rgb(255u8, 218u8, 185u8)) }
-    if k == "peru" { return .Some(tui.Color.rgb(205u8, 133u8, 63u8)) }
-    if k == "pink" { return .Some(tui.Color.rgb(255u8, 192u8, 203u8)) }
-    if k == "plum" { return .Some(tui.Color.rgb(221u8, 160u8, 221u8)) }
-    if k == "powderblue" { return .Some(tui.Color.rgb(176u8, 224u8, 230u8)) }
-    if k == "purple" { return .Some(tui.Color.rgb(128u8, 0u8, 128u8)) }
-    if k == "rebeccapurple" { return .Some(tui.Color.rgb(102u8, 51u8, 153u8)) }
-    if k == "red" { return .Some(tui.Color.rgb(255u8, 0u8, 0u8)) }
-    if k == "rosybrown" { return .Some(tui.Color.rgb(188u8, 143u8, 143u8)) }
-    if k == "royalblue" { return .Some(tui.Color.rgb(65u8, 105u8, 225u8)) }
-    if k == "saddlebrown" { return .Some(tui.Color.rgb(139u8, 69u8, 19u8)) }
-    if k == "salmon" { return .Some(tui.Color.rgb(250u8, 128u8, 114u8)) }
-    if k == "sandybrown" { return .Some(tui.Color.rgb(244u8, 164u8, 96u8)) }
-    if k == "seagreen" { return .Some(tui.Color.rgb(46u8, 139u8, 87u8)) }
-    if k == "seashell" { return .Some(tui.Color.rgb(255u8, 245u8, 238u8)) }
-    if k == "sienna" { return .Some(tui.Color.rgb(160u8, 82u8, 45u8)) }
-    if k == "silver" { return .Some(tui.Color.rgb(192u8, 192u8, 192u8)) }
-    if k == "skyblue" { return .Some(tui.Color.rgb(135u8, 206u8, 235u8)) }
-    if k == "slateblue" { return .Some(tui.Color.rgb(106u8, 90u8, 205u8)) }
-    if k == "slategray" || k == "slategrey" { return .Some(tui.Color.rgb(112u8, 128u8, 144u8)) }
-    if k == "snow" { return .Some(tui.Color.rgb(255u8, 250u8, 250u8)) }
-    if k == "springgreen" { return .Some(tui.Color.rgb(0u8, 255u8, 127u8)) }
-    if k == "steelblue" { return .Some(tui.Color.rgb(70u8, 130u8, 180u8)) }
-    if k == "tan" { return .Some(tui.Color.rgb(210u8, 180u8, 140u8)) }
-    if k == "teal" { return .Some(tui.Color.rgb(0u8, 128u8, 128u8)) }
-    if k == "thistle" { return .Some(tui.Color.rgb(216u8, 191u8, 216u8)) }
-    if k == "tomato" { return .Some(tui.Color.rgb(255u8, 99u8, 71u8)) }
-    if k == "turquoise" { return .Some(tui.Color.rgb(64u8, 224u8, 208u8)) }
-    if k == "violet" { return .Some(tui.Color.rgb(238u8, 130u8, 238u8)) }
-    if k == "wheat" { return .Some(tui.Color.rgb(245u8, 222u8, 179u8)) }
-    if k == "white" { return .Some(tui.Color.rgb(255u8, 255u8, 255u8)) }
-    if k == "whitesmoke" { return .Some(tui.Color.rgb(245u8, 245u8, 245u8)) }
-    if k == "yellow" { return .Some(tui.Color.rgb(255u8, 255u8, 0u8)) }
-    if k == "yellowgreen" { return .Some(tui.Color.rgb(154u8, 205u8, 50u8)) }
+    if k == "aliceblue" { return .Some(ui.tokens.PackedColor.rgb(240u8, 248u8, 255u8)) }
+    if k == "antiquewhite" { return .Some(ui.tokens.PackedColor.rgb(250u8, 235u8, 215u8)) }
+    if k == "aqua" || k == "cyan" { return .Some(ui.tokens.PackedColor.rgb(0u8, 255u8, 255u8)) }
+    if k == "aquamarine" { return .Some(ui.tokens.PackedColor.rgb(127u8, 255u8, 212u8)) }
+    if k == "azure" { return .Some(ui.tokens.PackedColor.rgb(240u8, 255u8, 255u8)) }
+    if k == "beige" { return .Some(ui.tokens.PackedColor.rgb(245u8, 245u8, 220u8)) }
+    if k == "bisque" { return .Some(ui.tokens.PackedColor.rgb(255u8, 228u8, 196u8)) }
+    if k == "black" { return .Some(ui.tokens.PackedColor.rgb(0u8, 0u8, 0u8)) }
+    if k == "blanchedalmond" { return .Some(ui.tokens.PackedColor.rgb(255u8, 235u8, 205u8)) }
+    if k == "blue" { return .Some(ui.tokens.PackedColor.rgb(0u8, 0u8, 255u8)) }
+    if k == "blueviolet" { return .Some(ui.tokens.PackedColor.rgb(138u8, 43u8, 226u8)) }
+    if k == "brown" { return .Some(ui.tokens.PackedColor.rgb(165u8, 42u8, 42u8)) }
+    if k == "burlywood" { return .Some(ui.tokens.PackedColor.rgb(222u8, 184u8, 135u8)) }
+    if k == "cadetblue" { return .Some(ui.tokens.PackedColor.rgb(95u8, 158u8, 160u8)) }
+    if k == "chartreuse" { return .Some(ui.tokens.PackedColor.rgb(127u8, 255u8, 0u8)) }
+    if k == "chocolate" { return .Some(ui.tokens.PackedColor.rgb(210u8, 105u8, 30u8)) }
+    if k == "coral" { return .Some(ui.tokens.PackedColor.rgb(255u8, 127u8, 80u8)) }
+    if k == "cornflowerblue" { return .Some(ui.tokens.PackedColor.rgb(100u8, 149u8, 237u8)) }
+    if k == "cornsilk" { return .Some(ui.tokens.PackedColor.rgb(255u8, 248u8, 220u8)) }
+    if k == "crimson" { return .Some(ui.tokens.PackedColor.rgb(220u8, 20u8, 60u8)) }
+    if k == "darkblue" { return .Some(ui.tokens.PackedColor.rgb(0u8, 0u8, 139u8)) }
+    if k == "darkcyan" { return .Some(ui.tokens.PackedColor.rgb(0u8, 139u8, 139u8)) }
+    if k == "darkgoldenrod" { return .Some(ui.tokens.PackedColor.rgb(184u8, 134u8, 11u8)) }
+    if k == "darkgray" || k == "darkgrey" { return .Some(ui.tokens.PackedColor.rgb(169u8, 169u8, 169u8)) }
+    if k == "darkgreen" { return .Some(ui.tokens.PackedColor.rgb(0u8, 100u8, 0u8)) }
+    if k == "darkkhaki" { return .Some(ui.tokens.PackedColor.rgb(189u8, 183u8, 107u8)) }
+    if k == "darkmagenta" { return .Some(ui.tokens.PackedColor.rgb(139u8, 0u8, 139u8)) }
+    if k == "darkolivegreen" { return .Some(ui.tokens.PackedColor.rgb(85u8, 107u8, 47u8)) }
+    if k == "darkorange" { return .Some(ui.tokens.PackedColor.rgb(255u8, 140u8, 0u8)) }
+    if k == "darkorchid" { return .Some(ui.tokens.PackedColor.rgb(153u8, 50u8, 204u8)) }
+    if k == "darkred" { return .Some(ui.tokens.PackedColor.rgb(139u8, 0u8, 0u8)) }
+    if k == "darksalmon" { return .Some(ui.tokens.PackedColor.rgb(233u8, 150u8, 122u8)) }
+    if k == "darkseagreen" { return .Some(ui.tokens.PackedColor.rgb(143u8, 188u8, 143u8)) }
+    if k == "darkslateblue" { return .Some(ui.tokens.PackedColor.rgb(72u8, 61u8, 139u8)) }
+    if k == "darkslategray" || k == "darkslategrey" { return .Some(ui.tokens.PackedColor.rgb(47u8, 79u8, 79u8)) }
+    if k == "darkturquoise" { return .Some(ui.tokens.PackedColor.rgb(0u8, 206u8, 209u8)) }
+    if k == "darkviolet" { return .Some(ui.tokens.PackedColor.rgb(148u8, 0u8, 211u8)) }
+    if k == "deeppink" { return .Some(ui.tokens.PackedColor.rgb(255u8, 20u8, 147u8)) }
+    if k == "deepskyblue" { return .Some(ui.tokens.PackedColor.rgb(0u8, 191u8, 255u8)) }
+    if k == "dimgray" || k == "dimgrey" { return .Some(ui.tokens.PackedColor.rgb(105u8, 105u8, 105u8)) }
+    if k == "dodgerblue" { return .Some(ui.tokens.PackedColor.rgb(30u8, 144u8, 255u8)) }
+    if k == "firebrick" { return .Some(ui.tokens.PackedColor.rgb(178u8, 34u8, 34u8)) }
+    if k == "floralwhite" { return .Some(ui.tokens.PackedColor.rgb(255u8, 250u8, 240u8)) }
+    if k == "forestgreen" { return .Some(ui.tokens.PackedColor.rgb(34u8, 139u8, 34u8)) }
+    if k == "fuchsia" || k == "magenta" { return .Some(ui.tokens.PackedColor.rgb(255u8, 0u8, 255u8)) }
+    if k == "gainsboro" { return .Some(ui.tokens.PackedColor.rgb(220u8, 220u8, 220u8)) }
+    if k == "ghostwhite" { return .Some(ui.tokens.PackedColor.rgb(248u8, 248u8, 255u8)) }
+    if k == "gold" { return .Some(ui.tokens.PackedColor.rgb(255u8, 215u8, 0u8)) }
+    if k == "goldenrod" { return .Some(ui.tokens.PackedColor.rgb(218u8, 165u8, 32u8)) }
+    if k == "gray" || k == "grey" { return .Some(ui.tokens.PackedColor.rgb(128u8, 128u8, 128u8)) }
+    if k == "green" { return .Some(ui.tokens.PackedColor.rgb(0u8, 128u8, 0u8)) }
+    if k == "greenyellow" { return .Some(ui.tokens.PackedColor.rgb(173u8, 255u8, 47u8)) }
+    if k == "honeydew" { return .Some(ui.tokens.PackedColor.rgb(240u8, 255u8, 240u8)) }
+    if k == "hotpink" { return .Some(ui.tokens.PackedColor.rgb(255u8, 105u8, 180u8)) }
+    if k == "indianred" { return .Some(ui.tokens.PackedColor.rgb(205u8, 92u8, 92u8)) }
+    if k == "indigo" { return .Some(ui.tokens.PackedColor.rgb(75u8, 0u8, 130u8)) }
+    if k == "ivory" { return .Some(ui.tokens.PackedColor.rgb(255u8, 255u8, 240u8)) }
+    if k == "khaki" { return .Some(ui.tokens.PackedColor.rgb(240u8, 230u8, 140u8)) }
+    if k == "lavender" { return .Some(ui.tokens.PackedColor.rgb(230u8, 230u8, 250u8)) }
+    if k == "lavenderblush" { return .Some(ui.tokens.PackedColor.rgb(255u8, 240u8, 245u8)) }
+    if k == "lawngreen" { return .Some(ui.tokens.PackedColor.rgb(124u8, 252u8, 0u8)) }
+    if k == "lemonchiffon" { return .Some(ui.tokens.PackedColor.rgb(255u8, 250u8, 205u8)) }
+    if k == "lightblue" { return .Some(ui.tokens.PackedColor.rgb(173u8, 216u8, 230u8)) }
+    if k == "lightcoral" { return .Some(ui.tokens.PackedColor.rgb(240u8, 128u8, 128u8)) }
+    if k == "lightcyan" { return .Some(ui.tokens.PackedColor.rgb(224u8, 255u8, 255u8)) }
+    if k == "lightgoldenrodyellow" { return .Some(ui.tokens.PackedColor.rgb(250u8, 250u8, 210u8)) }
+    if k == "lightgray" || k == "lightgrey" { return .Some(ui.tokens.PackedColor.rgb(211u8, 211u8, 211u8)) }
+    if k == "lightgreen" { return .Some(ui.tokens.PackedColor.rgb(144u8, 238u8, 144u8)) }
+    if k == "lightpink" { return .Some(ui.tokens.PackedColor.rgb(255u8, 182u8, 193u8)) }
+    if k == "lightsalmon" { return .Some(ui.tokens.PackedColor.rgb(255u8, 160u8, 122u8)) }
+    if k == "lightseagreen" { return .Some(ui.tokens.PackedColor.rgb(32u8, 178u8, 170u8)) }
+    if k == "lightskyblue" { return .Some(ui.tokens.PackedColor.rgb(135u8, 206u8, 250u8)) }
+    if k == "lightslategray" || k == "lightslategrey" { return .Some(ui.tokens.PackedColor.rgb(119u8, 136u8, 153u8)) }
+    if k == "lightsteelblue" { return .Some(ui.tokens.PackedColor.rgb(176u8, 196u8, 222u8)) }
+    if k == "lightyellow" { return .Some(ui.tokens.PackedColor.rgb(255u8, 255u8, 224u8)) }
+    if k == "lime" { return .Some(ui.tokens.PackedColor.rgb(0u8, 255u8, 0u8)) }
+    if k == "limegreen" { return .Some(ui.tokens.PackedColor.rgb(50u8, 205u8, 50u8)) }
+    if k == "linen" { return .Some(ui.tokens.PackedColor.rgb(250u8, 240u8, 230u8)) }
+    if k == "maroon" { return .Some(ui.tokens.PackedColor.rgb(128u8, 0u8, 0u8)) }
+    if k == "mediumaquamarine" { return .Some(ui.tokens.PackedColor.rgb(102u8, 205u8, 170u8)) }
+    if k == "mediumblue" { return .Some(ui.tokens.PackedColor.rgb(0u8, 0u8, 205u8)) }
+    if k == "mediumorchid" { return .Some(ui.tokens.PackedColor.rgb(186u8, 85u8, 211u8)) }
+    if k == "mediumpurple" { return .Some(ui.tokens.PackedColor.rgb(147u8, 112u8, 219u8)) }
+    if k == "mediumseagreen" { return .Some(ui.tokens.PackedColor.rgb(60u8, 179u8, 113u8)) }
+    if k == "mediumslateblue" { return .Some(ui.tokens.PackedColor.rgb(123u8, 104u8, 238u8)) }
+    if k == "mediumspringgreen" { return .Some(ui.tokens.PackedColor.rgb(0u8, 250u8, 154u8)) }
+    if k == "mediumturquoise" { return .Some(ui.tokens.PackedColor.rgb(72u8, 209u8, 204u8)) }
+    if k == "mediumvioletred" { return .Some(ui.tokens.PackedColor.rgb(199u8, 21u8, 133u8)) }
+    if k == "midnightblue" { return .Some(ui.tokens.PackedColor.rgb(25u8, 25u8, 112u8)) }
+    if k == "mintcream" { return .Some(ui.tokens.PackedColor.rgb(245u8, 255u8, 250u8)) }
+    if k == "mistyrose" { return .Some(ui.tokens.PackedColor.rgb(255u8, 228u8, 225u8)) }
+    if k == "moccasin" { return .Some(ui.tokens.PackedColor.rgb(255u8, 228u8, 181u8)) }
+    if k == "navajowhite" { return .Some(ui.tokens.PackedColor.rgb(255u8, 222u8, 173u8)) }
+    if k == "navy" { return .Some(ui.tokens.PackedColor.rgb(0u8, 0u8, 128u8)) }
+    if k == "oldlace" { return .Some(ui.tokens.PackedColor.rgb(253u8, 245u8, 230u8)) }
+    if k == "olive" { return .Some(ui.tokens.PackedColor.rgb(128u8, 128u8, 0u8)) }
+    if k == "olivedrab" { return .Some(ui.tokens.PackedColor.rgb(107u8, 142u8, 35u8)) }
+    if k == "orange" { return .Some(ui.tokens.PackedColor.rgb(255u8, 165u8, 0u8)) }
+    if k == "orangered" { return .Some(ui.tokens.PackedColor.rgb(255u8, 69u8, 0u8)) }
+    if k == "orchid" { return .Some(ui.tokens.PackedColor.rgb(218u8, 112u8, 214u8)) }
+    if k == "palegoldenrod" { return .Some(ui.tokens.PackedColor.rgb(238u8, 232u8, 170u8)) }
+    if k == "palegreen" { return .Some(ui.tokens.PackedColor.rgb(152u8, 251u8, 152u8)) }
+    if k == "paleturquoise" { return .Some(ui.tokens.PackedColor.rgb(175u8, 238u8, 238u8)) }
+    if k == "palevioletred" { return .Some(ui.tokens.PackedColor.rgb(219u8, 112u8, 147u8)) }
+    if k == "papayawhip" { return .Some(ui.tokens.PackedColor.rgb(255u8, 239u8, 213u8)) }
+    if k == "peachpuff" { return .Some(ui.tokens.PackedColor.rgb(255u8, 218u8, 185u8)) }
+    if k == "peru" { return .Some(ui.tokens.PackedColor.rgb(205u8, 133u8, 63u8)) }
+    if k == "pink" { return .Some(ui.tokens.PackedColor.rgb(255u8, 192u8, 203u8)) }
+    if k == "plum" { return .Some(ui.tokens.PackedColor.rgb(221u8, 160u8, 221u8)) }
+    if k == "powderblue" { return .Some(ui.tokens.PackedColor.rgb(176u8, 224u8, 230u8)) }
+    if k == "purple" { return .Some(ui.tokens.PackedColor.rgb(128u8, 0u8, 128u8)) }
+    if k == "rebeccapurple" { return .Some(ui.tokens.PackedColor.rgb(102u8, 51u8, 153u8)) }
+    if k == "red" { return .Some(ui.tokens.PackedColor.rgb(255u8, 0u8, 0u8)) }
+    if k == "rosybrown" { return .Some(ui.tokens.PackedColor.rgb(188u8, 143u8, 143u8)) }
+    if k == "royalblue" { return .Some(ui.tokens.PackedColor.rgb(65u8, 105u8, 225u8)) }
+    if k == "saddlebrown" { return .Some(ui.tokens.PackedColor.rgb(139u8, 69u8, 19u8)) }
+    if k == "salmon" { return .Some(ui.tokens.PackedColor.rgb(250u8, 128u8, 114u8)) }
+    if k == "sandybrown" { return .Some(ui.tokens.PackedColor.rgb(244u8, 164u8, 96u8)) }
+    if k == "seagreen" { return .Some(ui.tokens.PackedColor.rgb(46u8, 139u8, 87u8)) }
+    if k == "seashell" { return .Some(ui.tokens.PackedColor.rgb(255u8, 245u8, 238u8)) }
+    if k == "sienna" { return .Some(ui.tokens.PackedColor.rgb(160u8, 82u8, 45u8)) }
+    if k == "silver" { return .Some(ui.tokens.PackedColor.rgb(192u8, 192u8, 192u8)) }
+    if k == "skyblue" { return .Some(ui.tokens.PackedColor.rgb(135u8, 206u8, 235u8)) }
+    if k == "slateblue" { return .Some(ui.tokens.PackedColor.rgb(106u8, 90u8, 205u8)) }
+    if k == "slategray" || k == "slategrey" { return .Some(ui.tokens.PackedColor.rgb(112u8, 128u8, 144u8)) }
+    if k == "snow" { return .Some(ui.tokens.PackedColor.rgb(255u8, 250u8, 250u8)) }
+    if k == "springgreen" { return .Some(ui.tokens.PackedColor.rgb(0u8, 255u8, 127u8)) }
+    if k == "steelblue" { return .Some(ui.tokens.PackedColor.rgb(70u8, 130u8, 180u8)) }
+    if k == "tan" { return .Some(ui.tokens.PackedColor.rgb(210u8, 180u8, 140u8)) }
+    if k == "teal" { return .Some(ui.tokens.PackedColor.rgb(0u8, 128u8, 128u8)) }
+    if k == "thistle" { return .Some(ui.tokens.PackedColor.rgb(216u8, 191u8, 216u8)) }
+    if k == "tomato" { return .Some(ui.tokens.PackedColor.rgb(255u8, 99u8, 71u8)) }
+    if k == "turquoise" { return .Some(ui.tokens.PackedColor.rgb(64u8, 224u8, 208u8)) }
+    if k == "violet" { return .Some(ui.tokens.PackedColor.rgb(238u8, 130u8, 238u8)) }
+    if k == "wheat" { return .Some(ui.tokens.PackedColor.rgb(245u8, 222u8, 179u8)) }
+    if k == "white" { return .Some(ui.tokens.PackedColor.rgb(255u8, 255u8, 255u8)) }
+    if k == "whitesmoke" { return .Some(ui.tokens.PackedColor.rgb(245u8, 245u8, 245u8)) }
+    if k == "yellow" { return .Some(ui.tokens.PackedColor.rgb(255u8, 255u8, 0u8)) }
+    if k == "yellowgreen" { return .Some(ui.tokens.PackedColor.rgb(154u8, 205u8, 50u8)) }
     .None
 }
 
 /// Parses an Atuin theme color string (`#RRGGBB`, `@AnsiName`, or CSS/X11 named color).
 /// Returns `(.Some(color), "")` on success or `(.None, err_msg)` on failure.
-pub fn parse_theme_color_diag(spec: str) -> (Option<tui.Color>, str) {
+pub fn parse_theme_color_diag(spec: str) -> (Option<ui.tokens.PackedColor>, str) {
     let s = spec.trim()
     let b: [u8] = s
     if b.len() == 0u64 { return (.None, "empty color string") }
@@ -398,7 +398,7 @@ pub fn parse_theme_color_diag(spec: str) -> (Option<tui.Color>, str) {
         let g_opt = theme_parse_hex_u8(b[3], b[4])
         let b_opt = theme_parse_hex_u8(b[5], b[6])
         if r_opt is .Some(r) && g_opt is .Some(g) && b_opt is .Some(bl) {
-            return (.Some(tui.Color.rgb(r, g, bl)), "")
+            return (.Some(ui.tokens.PackedColor.rgb(r, g, bl)), "")
         }
         return (.None, "invalid hex digits in color '${s}'")
     }
@@ -416,7 +416,7 @@ pub fn parse_theme_color_diag(spec: str) -> (Option<tui.Color>, str) {
 }
 
 /// Parses an Atuin theme color string (`#RRGGBB`, `@AnsiName`, or CSS/X11 named color).
-pub fn parse_theme_color(spec: str) -> Option<tui.Color> {
+pub fn parse_theme_color(spec: str) -> Option<ui.tokens.PackedColor> {
     let (c, _) = parse_theme_color_diag(spec)
     c
 }
@@ -429,21 +429,21 @@ priv fn theme_default_base() -> Theme {
         present: [false; 15],
         warnings: [],
     }
-    theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(tui.Color.palette(1u8)))
-    theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(tui.Color.palette(3u8)))
-    theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(tui.Color.palette(2u8)))
-    theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(tui.Color.palette(8u8)))
-    theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(tui.Color.palette(4u8)))
-    theme_set_style(mut t, ThemeMeaning.Important, ThemeStyle.fg_bold(tui.Color.palette(15u8)))
+    theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(1u8)))
+    theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(3u8)))
+    theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(2u8)))
+    theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(8u8)))
+    theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(4u8)))
+    theme_set_style(mut t, ThemeMeaning.Important, ThemeStyle.fg_bold(ui.tokens.PackedColor.palette(15u8)))
     // Title intentionally left unset so `Title -> Important` fallback works (overrideable by custom themes)
-    theme_set_style(mut t, ThemeMeaning.Muted, ThemeStyle.fg_only(tui.Color.palette(7u8)))
+    theme_set_style(mut t, ThemeMeaning.Muted, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(7u8)))
     theme_set_style(mut t, ThemeMeaning.Base, ThemeStyle.default())
-    theme_set_style(mut t, ThemeMeaning.SyntaxCommand, ThemeStyle.fg_only(tui.Color.palette(10u8)))
-    theme_set_style(mut t, ThemeMeaning.SyntaxFlag, ThemeStyle.fg_only(tui.Color.palette(6u8)))
-    theme_set_style(mut t, ThemeMeaning.SyntaxString, ThemeStyle.fg_only(tui.Color.palette(3u8)))
-    theme_set_style(mut t, ThemeMeaning.SyntaxVariable, ThemeStyle.fg_only(tui.Color.palette(13u8)))
+    theme_set_style(mut t, ThemeMeaning.SyntaxCommand, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(10u8)))
+    theme_set_style(mut t, ThemeMeaning.SyntaxFlag, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(6u8)))
+    theme_set_style(mut t, ThemeMeaning.SyntaxString, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(3u8)))
+    theme_set_style(mut t, ThemeMeaning.SyntaxVariable, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(13u8)))
     theme_set_style(mut t, ThemeMeaning.SyntaxOperator, ThemeStyle.default())
-    theme_set_style(mut t, ThemeMeaning.SyntaxComment, ThemeStyle.fg_only(tui.Color.palette(8u8)))
+    theme_set_style(mut t, ThemeMeaning.SyntaxComment, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(8u8)))
     t
 }
 
@@ -483,32 +483,32 @@ pub fn try_builtin_theme(name: str) -> Option<Theme> {
     if name == "autumn" {
         let t = theme_default_base()
         t.name = "autumn"
-        theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(tui.Color.rgb(139u8, 69u8, 19u8)))
-        theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(tui.Color.rgb(255u8, 140u8, 0u8)))
-        theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(tui.Color.rgb(255u8, 215u8, 0u8)))
-        theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(tui.Color.palette(8u8)))
-        theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(tui.Color.rgb(165u8, 42u8, 42u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(139u8, 69u8, 19u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(255u8, 140u8, 0u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(255u8, 215u8, 0u8)))
+        theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(8u8)))
+        theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(165u8, 42u8, 42u8)))
         return .Some(t)
     }
     if name == "marine" {
         let t = theme_default_base()
         t.name = "marine"
-        theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(tui.Color.rgb(154u8, 205u8, 50u8)))
-        theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(tui.Color.rgb(0u8, 255u8, 255u8)))
-        theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(tui.Color.rgb(64u8, 224u8, 208u8)))
-        theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(tui.Color.rgb(70u8, 130u8, 180u8)))
-        theme_set_style(mut t, ThemeMeaning.Base, ThemeStyle.fg_only(tui.Color.rgb(176u8, 196u8, 222u8)))
-        theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(tui.Color.rgb(0u8, 128u8, 128u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(154u8, 205u8, 50u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertWarn, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(0u8, 255u8, 255u8)))
+        theme_set_style(mut t, ThemeMeaning.AlertInfo, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(64u8, 224u8, 208u8)))
+        theme_set_style(mut t, ThemeMeaning.Annotation, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(70u8, 130u8, 180u8)))
+        theme_set_style(mut t, ThemeMeaning.Base, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(176u8, 196u8, 222u8)))
+        theme_set_style(mut t, ThemeMeaning.Guidance, ThemeStyle.fg_only(ui.tokens.PackedColor.rgb(0u8, 128u8, 128u8)))
         return .Some(t)
     }
     if name == "pumpkin" {
         // Dracula palette colors matching Atuin 18.24.5 built-in `pumpkin`
-        let c_orange = tui.Color.rgb(0xffu8, 0xb8u8, 0x6cu8)
-        let c_purple = tui.Color.rgb(0xbdu8, 0x93u8, 0xf9u8)
-        let c_green = tui.Color.rgb(0x50u8, 0xfau8, 0x7bu8)
-        let c_red = tui.Color.rgb(0xffu8, 0x55u8, 0x55u8)
-        let c_pink = tui.Color.rgb(0xffu8, 0x79u8, 0xc6u8)
-        let c_comment = tui.Color.rgb(0x62u8, 0x72u8, 0xa4u8)
+        let c_orange = ui.tokens.PackedColor.rgb(0xffu8, 0xb8u8, 0x6cu8)
+        let c_purple = ui.tokens.PackedColor.rgb(0xbdu8, 0x93u8, 0xf9u8)
+        let c_green = ui.tokens.PackedColor.rgb(0x50u8, 0xfau8, 0x7bu8)
+        let c_red = ui.tokens.PackedColor.rgb(0xffu8, 0x55u8, 0x55u8)
+        let c_pink = ui.tokens.PackedColor.rgb(0xffu8, 0x79u8, 0xc6u8)
+        let c_comment = ui.tokens.PackedColor.rgb(0x62u8, 0x72u8, 0xa4u8)
         let t = theme_default_base()
         t.name = "pumpkin"
         theme_set_style(mut t, ThemeMeaning.AlertError, ThemeStyle.fg_only(c_red))
@@ -527,12 +527,12 @@ pub fn try_builtin_theme(name: str) -> Option<Theme> {
     if name == "default-powershell" {
         let t = theme_default_base()
         t.name = "default-powershell"
-        theme_set_style(mut t, ThemeMeaning.SyntaxCommand, ThemeStyle.fg_only(tui.Color.palette(11u8)))
-        theme_set_style(mut t, ThemeMeaning.SyntaxFlag, ThemeStyle.fg_only(tui.Color.palette(8u8)))
-        theme_set_style(mut t, ThemeMeaning.SyntaxString, ThemeStyle.fg_only(tui.Color.palette(6u8)))
-        theme_set_style(mut t, ThemeMeaning.SyntaxVariable, ThemeStyle.fg_only(tui.Color.palette(10u8)))
-        theme_set_style(mut t, ThemeMeaning.SyntaxOperator, ThemeStyle.fg_only(tui.Color.palette(8u8)))
-        theme_set_style(mut t, ThemeMeaning.SyntaxComment, ThemeStyle.fg_only(tui.Color.palette(2u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxCommand, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(11u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxFlag, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(8u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxString, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(6u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxVariable, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(10u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxOperator, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(8u8)))
+        theme_set_style(mut t, ThemeMeaning.SyntaxComment, ThemeStyle.fg_only(ui.tokens.PackedColor.palette(2u8)))
         return .Some(t)
     }
     .None

@@ -3773,7 +3773,7 @@ pub fn draw_resume_picker(s: ResumePickerState, mut v: tui.View<ResumePickerMsg>
         for idx in top..end_idx {
             let t = s.filtered[idx]
             let is_sel = idx == s.selected
-            let bg = if is_sel { th.selected } else { tui.Color.default() }
+            let bg = if is_sel { th.selected } else { ui.tokens.PackedColor.default() }
             let row_g = v.open_row(tui.Box {
                 width: .Fill,
                 height: tui.Sizing.fixed(1u16),
@@ -6213,13 +6213,13 @@ priv fn ait_edit_line_key(text: str, cursor: u64, code: u32, ctrl: bool, alt: bo
 /// Renders the interactive `batuin ai inline` prompt (`inline_rows: 6`, transparent terminal theme)
 /// with a focused `input_box` (visible hardware cursor) and zero layout lint issues.
 pub fn draw_ai_inline_tui(s: AiInlineState, mut v: tui.View<AiInlineMsg>) {
-    let bg = tui.Color.default()
-    let c_norm = tui.Color.default()
-    let c_cyan = tui.Color.palette(6u8)
-    let c_green = tui.Color.palette(2u8)
-    let c_red = tui.Color.palette(1u8)
-    let c_gray = tui.Color.palette(8u8)
-    let c_blue = tui.Color.palette(4u8)
+    let bg = ui.tokens.PackedColor.default()
+    let c_norm = ui.tokens.PackedColor.default()
+    let c_cyan = ui.tokens.PackedColor.palette(6u8)
+    let c_green = ui.tokens.PackedColor.palette(2u8)
+    let c_red = ui.tokens.PackedColor.palette(1u8)
+    let c_gray = ui.tokens.PackedColor.palette(8u8)
+    let c_blue = ui.tokens.PackedColor.palette(4u8)
     let cols = v.cols.to_u64()
     let input_w = if cols > 6u64 { cols - 6u64 } else { 8u64 }
 

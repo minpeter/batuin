@@ -16,6 +16,8 @@ pub extern service OpenSslNative {
     fn read_within(slot: u32, gen: u32, mut buf: [u8], timeout_ns: i64, mut out_n: u64) -> i32 = "batuin_tls_read_within"
     fn write_within(slot: u32, gen: u32, buf: [u8], timeout_ns: i64, mut out_n: u64) -> i32 = "batuin_tls_write_within"
     fn close(slot: u32, gen: u32) = "batuin_tls_close"
+    /// Like `close`, but leaves the socket open.
+    fn release(slot: u32, gen: u32) = "batuin_tls_release"
     fn last_error(slot: u32, gen: u32, mut dst: [u8], mut out_len: u64) = "batuin_tls_last_error"
 }
 
@@ -48,13 +50,12 @@ priv fn timeout_ns_to_i64(t: Option<u64>) -> i64 {
 }
 
 pub layer OpenSslTls(cap: http.TlsMintCap): http.Tls needs { OpenSslNative } {
-    fn connect(fd_raw_or_token: u64, config: http.TlsConnectConfig) -> http.TlsOpened fails { http.ClientError } {
-        let fd = fd_raw_or_token.to_i32()
+    fn connect(move fd: std.os.Fd, config: http.TlsConnectConfig) -> Result<http.TlsOpened, http.TlsConnectError> {
         let host_bytes: [u8] = config.server_name
         let slot: u32 = 0u32
         let gen: u32 = 0u32
         let rc = OpenSslNative.connect_start(
-            fd,
+            fd.borrow().raw_fd(),
             host_bytes,
             if config.alpn_h2 { 1i32 } else { 0i32 },
             config.timeout_ms,
@@ -62,36 +63,41 @@ pub layer OpenSslTls(cap: http.TlsMintCap): http.Tls needs { OpenSslNative } {
             mut gen,
         )
         if rc != 0i32 {
-            fail make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, "openssl init failed (rc=${rc})")
+            let error = make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, "openssl init failed (rc=${rc})")
+            return .Err(http.TlsConnectError { fd: move fd, error })
         }
         let tns: i64 = if config.timeout_ms > 0u64 { (config.timeout_ms * 1_000_000u64).to_i64() } else { 30_000_000_000i64 }
         let alpn_code: i32 = 0i32
         let hrc = OpenSslNative.handshake_within(slot, gen, tns, mut alpn_code)
         if hrc != 1i32 {
             let detail = openssl_err_str(slot, gen)
-            OpenSslNative.close(slot, gen)
-            if hrc == 0i32 {
-                fail http.ClientError.Request {
+            // The caller gets the socket back, so it stays open here.
+            OpenSslNative.release(slot, gen)
+            let error = if hrc == 0i32 {
+                http.ClientError.Request {
                     method: http.Method.Get,
                     url: config.server_name.clone(),
                     kind: http.RequestError.Timeout { phase: http.TimeoutPhase.Connect },
                 }
+            } else {
+                make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, detail)
             }
-            fail make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, detail)
+            return .Err(http.TlsConnectError { fd: move fd, error })
         }
-        http.TlsOpened {
+        // The slot owns the socket now, and `close` closes it.
+        let _ = std.os.into_raw(move fd)
+        .Ok(http.TlsOpened {
             stream: http.TlsStream.mint(cap, slot, gen),
             alpn: alpn_from_i32(alpn_code),
-        }
+        })
     }
 
-    fn connect_start(fd_raw_or_token: u64, config: http.TlsConnectConfig) -> http.TlsStream fails { http.ClientError } {
-        let fd = fd_raw_or_token.to_i32()
+    fn connect_start(move fd: std.os.Fd, config: http.TlsConnectConfig) -> Result<http.TlsStream, http.TlsConnectError> {
         let host_bytes: [u8] = config.server_name
         let slot: u32 = 0u32
         let gen: u32 = 0u32
         let rc = OpenSslNative.connect_start(
-            fd,
+            fd.borrow().raw_fd(),
             host_bytes,
             if config.alpn_h2 { 1i32 } else { 0i32 },
             config.timeout_ms,
@@ -99,9 +105,12 @@ pub layer OpenSslTls(cap: http.TlsMintCap): http.Tls needs { OpenSslNative } {
             mut gen,
         )
         if rc != 0i32 {
-            fail make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, "openssl connect_start failed (rc=${rc})")
+            let error = make_tls_client_error(config.server_name, http.TlsErrorKind.Handshake, "openssl connect_start failed (rc=${rc})")
+            return .Err(http.TlsConnectError { fd: move fd, error })
         }
-        http.TlsStream.mint(cap, slot, gen)
+        // The slot owns the socket now, and `close` closes it.
+        let _ = std.os.into_raw(move fd)
+        .Ok(http.TlsStream.mint(cap, slot, gen))
     }
 
     fn handshake_within(s: http.TlsStream, timeout_ns: Option<u64>) -> Option<http.TlsAlpn> fails { http.ClientError } {

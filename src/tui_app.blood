@@ -982,9 +982,9 @@ priv fn emit_highlighted_token(
     cb: [u8],
     tok_start: u64,
     tok_end: u64,
-    tok_fg: tui.Color,
-    c_match: tui.Color,
-    bg: tui.Color,
+    tok_fg: ui.tokens.PackedColor,
+    c_match: ui.tokens.PackedColor,
+    bg: ui.tokens.PackedColor,
     positions: [u64],
     mut pi: u64,
 ) {
@@ -1033,7 +1033,7 @@ priv fn draw_syntax_cmd_spans(
     positions: [u64],
     syntax_highlight: bool,
 ) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_exe = theme.color(ThemeMeaning.SyntaxCommand)
     let c_flag = theme.color(ThemeMeaning.SyntaxFlag)
     let c_str = theme.color(ThemeMeaning.SyntaxString)
@@ -1141,7 +1141,7 @@ priv fn draw_atuin_cmd(
 ) {
     let (flat, flat_carets) = flatten_cmd_with_carets(raw_cmd)
     let (disp, carets) = middle_truncate_with_carets(flat, flat_carets.view_of(), max_cols)
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_sel = theme.color(ThemeMeaning.AlertError)
     let c_norm = theme.color(ThemeMeaning.Base)
     let c_match = theme.color(ThemeMeaning.AlertWarn)
@@ -1232,7 +1232,7 @@ priv fn draw_atuin_cmd(
 priv fn draw_atuin_header(s: BatuinTuiState, mut v: tui.View<TuiMsg>, cols: u64) {
     let c_ann = s.theme.color(ThemeMeaning.Annotation)
     let title_st = s.theme.as_style(ThemeMeaning.Title)
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let hdr = v.open_row(tui.Box {
         width: .Fill,
         height: tui.Sizing.fixed(1u16),
@@ -1248,7 +1248,7 @@ priv fn draw_atuin_header(s: BatuinTuiState, mut v: tui.View<TuiMsg>, cols: u64)
     v.text(title, tui.TextOptions { foreground: title_st.fg, background: bg, bold: true })
     if s.show_help && !s.show_inspector && cols >= 62u64 {
         let enter_act = if s.enter_accept { "run" } else { "edit" }
-        let rg = v.open_rich(tui.TextOptions { foreground: c_ann, background: bg, width: .Fill, align: tui.TextAlign.Center })
+        let rg = v.open_rich(tui.TextOptions { foreground: c_ann, background: bg, width: .Fill, align: ui.tokens.TextAlign.Center })
         let st_key = tui.Style { foreground: c_ann, background: bg, bold: true }
         let st_txt = tui.Style { foreground: c_ann, background: bg }
         v.span("<esc>", st_key)
@@ -1270,7 +1270,7 @@ priv fn draw_atuin_header(s: BatuinTuiState, mut v: tui.View<TuiMsg>, cols: u64)
 
 /// Atuin 18.24.5 tabs line: `  Search │ Inspect`
 priv fn draw_atuin_tabs(s: BatuinTuiState, mut v: tui.View<TuiMsg>) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let imp_st = s.theme.as_style(ThemeMeaning.Important)
     let c_inactive = s.theme.color(ThemeMeaning.Base)
     let row = v.open_row(tui.Box {
@@ -1295,7 +1295,7 @@ priv fn draw_atuin_tabs(s: BatuinTuiState, mut v: tui.View<TuiMsg>) {
 
 /// Atuin 18.24.5 search prompt row: `[     GLOBAL     ] <query>` with live focused `input_box`.
 priv fn draw_atuin_prompt(s: BatuinTuiState, mut v: tui.View<TuiMsg>, padded: bool, inner_cols: u64) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_norm = s.theme.color(ThemeMeaning.Base)
     let prompt_g = v.open_row(tui.Box {
         width: .Fill,
@@ -1424,7 +1424,7 @@ priv fn draw_atuin_history_row(
     inner_cols: u64,
     padded: bool,
 ) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_ok = s.theme.color(ThemeMeaning.AlertInfo)
     let c_err = s.theme.color(ThemeMeaning.AlertError)
     let c_guid = s.theme.color(ThemeMeaning.Guidance)
@@ -1529,7 +1529,7 @@ priv fn format_user_at_host(hostname: str) -> (str, str) {
 }
 
 /// Renders a rounded-box top border line with an inline bold title: ` ╭ Title ──────...──────╮`
-priv fn draw_titled_top_border(mut v: tui.View<TuiMsg>, title: str, total_cols: u64, fg: tui.Color, bg: tui.Color) {
+priv fn draw_titled_top_border(mut v: tui.View<TuiMsg>, title: str, total_cols: u64, fg: ui.tokens.PackedColor, bg: ui.tokens.PackedColor) {
     let box_w = if total_cols > 2u64 { total_cols - 2u64 } else { 20u64 }
     let prefix_cols = 2u64 + title.len() + 1u64
     let fill_len = if box_w > prefix_cols + 1u64 { box_w - prefix_cols - 1u64 } else { 1u64 }
@@ -1543,7 +1543,7 @@ priv fn draw_titled_top_border(mut v: tui.View<TuiMsg>, title: str, total_cols: 
 }
 
 /// Renders a rounded-box bottom border line: ` ╰──────...──────╯`
-priv fn draw_titled_bottom_border(mut v: tui.View<TuiMsg>, total_cols: u64, fg: tui.Color, bg: tui.Color) {
+priv fn draw_titled_bottom_border(mut v: tui.View<TuiMsg>, total_cols: u64, fg: ui.tokens.PackedColor, bg: ui.tokens.PackedColor) {
     let box_w = if total_cols > 2u64 { total_cols - 2u64 } else { 20u64 }
     let fill_len = if box_w > 2u64 { box_w - 2u64 } else { 1u64 }
     let line = "╰${repeat_str("─", fill_len)}╯"
@@ -1556,9 +1556,9 @@ priv fn draw_titled_bottom_border(mut v: tui.View<TuiMsg>, total_cols: u64, fg: 
 priv fn draw_framed_plain_line(
     mut v: tui.View<TuiMsg>,
     text: str,
-    fg: tui.Color,
-    bg: tui.Color,
-    border_fg: tui.Color,
+    fg: ui.tokens.PackedColor,
+    bg: ui.tokens.PackedColor,
+    border_fg: ui.tokens.PackedColor,
     bold: bool,
     reverse: bool,
     untrusted: bool,
@@ -1617,7 +1617,7 @@ priv fn inspect_active_selected_entry(s: BatuinTuiState) -> Option<HistoryEntry>
 }
 
 priv fn draw_inspect_footer(mut v: tui.View<TuiMsg>, theme: Theme, tab: InspectTab, output_open: bool) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_key = theme.color(ThemeMeaning.Guidance)
     let c_gray = theme.color(ThemeMeaning.Annotation)
     let st_key = tui.Style { foreground: c_key, background: bg, bold: true }
@@ -1658,7 +1658,7 @@ priv fn draw_inspect_footer(mut v: tui.View<TuiMsg>, theme: Theme, tab: InspectT
 /// Full-pane Atuin 18.24.5 `Inspect` view (`Ctrl+O`) supporting `[r] Runs`, `[s] Session`,
 /// `[t] Stats`, and `<enter>` captured output view with active `Theme` styling.
 priv fn draw_atuin_inspector_view(s: BatuinTuiState, mut v: tui.View<TuiMsg>, cols: u64, total_rows: u64) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_gray = s.theme.color(ThemeMeaning.Annotation)
     let c_white = s.theme.color(ThemeMeaning.Important)
     let c_norm = s.theme.color(ThemeMeaning.Base)
@@ -1942,7 +1942,7 @@ priv fn draw_atuin_inspector_view(s: BatuinTuiState, mut v: tui.View<TuiMsg>, co
 /// Renders one frame of the interactive history search TUI matching Atuin 18.24.5 visually
 /// across `auto`, `full`, `compact`, `invert`, `ui.columns`, `preview.strategy`, themes, and `Inspect` (`Ctrl+O`).
 pub fn draw_batuin_tui(s: BatuinTuiState, mut v: tui.View<TuiMsg>) {
-    let bg = tui.Color.default()
+    let bg = ui.tokens.PackedColor.default()
     let c_norm = s.theme.color(ThemeMeaning.Base)
     let c_gray = s.theme.color(ThemeMeaning.Annotation)
     let total_rows = v.rows.to_u64()

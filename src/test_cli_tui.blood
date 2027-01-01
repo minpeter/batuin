@@ -1627,50 +1627,50 @@ test "cli_tui: Wave 1A TOML theme engine, built-ins, parent inheritance, cycle/d
         assert t_def.name == "default"
         assert t_def.as_style(ThemeMeaning.Title).fg == t_def.as_style(ThemeMeaning.Important).fg
         assert t_def.as_style(ThemeMeaning.Title).bold
-        assert t_def.color(ThemeMeaning.AlertError) == tui.Color.palette(1u8)
-        assert t_def.color(ThemeMeaning.AlertInfo) == tui.Color.palette(2u8)
-        assert t_def.color(ThemeMeaning.AlertWarn) == tui.Color.palette(3u8)
-        assert t_def.color(ThemeMeaning.Guidance) == tui.Color.palette(4u8)
-        assert t_def.color(ThemeMeaning.SyntaxCommand) == tui.Color.palette(10u8)
-        assert t_def.color(ThemeMeaning.SyntaxFlag) == tui.Color.palette(6u8)
+        assert t_def.color(ThemeMeaning.AlertError) == ui.tokens.PackedColor.palette(1u8)
+        assert t_def.color(ThemeMeaning.AlertInfo) == ui.tokens.PackedColor.palette(2u8)
+        assert t_def.color(ThemeMeaning.AlertWarn) == ui.tokens.PackedColor.palette(3u8)
+        assert t_def.color(ThemeMeaning.Guidance) == ui.tokens.PackedColor.palette(4u8)
+        assert t_def.color(ThemeMeaning.SyntaxCommand) == ui.tokens.PackedColor.palette(10u8)
+        assert t_def.color(ThemeMeaning.SyntaxFlag) == ui.tokens.PackedColor.palette(6u8)
 
         let t_none = builtin_theme("(none)")
-        assert t_none.color(ThemeMeaning.AlertError) == tui.Color.default()
-        assert t_none.color(ThemeMeaning.SyntaxCommand) == tui.Color.default()
+        assert t_none.color(ThemeMeaning.AlertError) == ui.tokens.PackedColor.default()
+        assert t_none.color(ThemeMeaning.SyntaxCommand) == ui.tokens.PackedColor.default()
 
         let t_autumn = builtin_theme("autumn")
-        assert t_autumn.color(ThemeMeaning.AlertError) == tui.Color.rgb(139u8, 69u8, 19u8)
-        assert t_autumn.color(ThemeMeaning.AlertWarn) == tui.Color.rgb(255u8, 140u8, 0u8)
-        assert t_autumn.color(ThemeMeaning.AlertInfo) == tui.Color.rgb(255u8, 215u8, 0u8)
+        assert t_autumn.color(ThemeMeaning.AlertError) == ui.tokens.PackedColor.rgb(139u8, 69u8, 19u8)
+        assert t_autumn.color(ThemeMeaning.AlertWarn) == ui.tokens.PackedColor.rgb(255u8, 140u8, 0u8)
+        assert t_autumn.color(ThemeMeaning.AlertInfo) == ui.tokens.PackedColor.rgb(255u8, 215u8, 0u8)
 
         let t_marine = builtin_theme("marine")
-        assert t_marine.color(ThemeMeaning.AlertInfo) == tui.Color.rgb(64u8, 224u8, 208u8)
-        assert t_marine.color(ThemeMeaning.Base) == tui.Color.rgb(176u8, 196u8, 222u8)
-        assert t_marine.color(ThemeMeaning.Guidance) == tui.Color.rgb(0u8, 128u8, 128u8)
+        assert t_marine.color(ThemeMeaning.AlertInfo) == ui.tokens.PackedColor.rgb(64u8, 224u8, 208u8)
+        assert t_marine.color(ThemeMeaning.Base) == ui.tokens.PackedColor.rgb(176u8, 196u8, 222u8)
+        assert t_marine.color(ThemeMeaning.Guidance) == ui.tokens.PackedColor.rgb(0u8, 128u8, 128u8)
 
         let t_pumpkin = builtin_theme("pumpkin")
-        assert t_pumpkin.color(ThemeMeaning.AlertError) == tui.Color.rgb(0xffu8, 0x55u8, 0x55u8)
-        assert t_pumpkin.color(ThemeMeaning.SyntaxCommand) == tui.Color.rgb(0xffu8, 0xb8u8, 0x6cu8)
-        assert t_pumpkin.color(ThemeMeaning.SyntaxFlag) == tui.Color.rgb(0xbdu8, 0x93u8, 0xf9u8)
-        assert t_pumpkin.color(ThemeMeaning.SyntaxString) == tui.Color.rgb(0x50u8, 0xfau8, 0x7bu8)
-        assert t_pumpkin.color(ThemeMeaning.SyntaxVariable) == tui.Color.rgb(0xffu8, 0x79u8, 0xc6u8)
-        assert t_pumpkin.color(ThemeMeaning.SyntaxComment) == tui.Color.rgb(0x62u8, 0x72u8, 0xa4u8)
+        assert t_pumpkin.color(ThemeMeaning.AlertError) == ui.tokens.PackedColor.rgb(0xffu8, 0x55u8, 0x55u8)
+        assert t_pumpkin.color(ThemeMeaning.SyntaxCommand) == ui.tokens.PackedColor.rgb(0xffu8, 0xb8u8, 0x6cu8)
+        assert t_pumpkin.color(ThemeMeaning.SyntaxFlag) == ui.tokens.PackedColor.rgb(0xbdu8, 0x93u8, 0xf9u8)
+        assert t_pumpkin.color(ThemeMeaning.SyntaxString) == ui.tokens.PackedColor.rgb(0x50u8, 0xfau8, 0x7bu8)
+        assert t_pumpkin.color(ThemeMeaning.SyntaxVariable) == ui.tokens.PackedColor.rgb(0xffu8, 0x79u8, 0xc6u8)
+        assert t_pumpkin.color(ThemeMeaning.SyntaxComment) == ui.tokens.PackedColor.rgb(0x62u8, 0x72u8, 0xa4u8)
 
         let t_ps = builtin_theme("default-powershell")
-        assert t_ps.color(ThemeMeaning.SyntaxCommand) == tui.Color.palette(11u8)
-        assert t_ps.color(ThemeMeaning.SyntaxFlag) == tui.Color.palette(8u8)
+        assert t_ps.color(ThemeMeaning.SyntaxCommand) == ui.tokens.PackedColor.palette(11u8)
+        assert t_ps.color(ThemeMeaning.SyntaxFlag) == ui.tokens.PackedColor.palette(8u8)
 
         // 2. Color parser: #RRGGBB, @AnsiName, CSS/X11 names, invalid diagnostics
-        assert parse_theme_color("#12abEF") == .Some(tui.Color.rgb(0x12u8, 0xabu8, 0xefu8))
-        assert parse_theme_color("@DarkRed") == .Some(tui.Color.palette(1u8))
-        assert parse_theme_color("@dark_grey") == .Some(tui.Color.palette(8u8))
-        assert parse_theme_color("@Cyan") == .Some(tui.Color.palette(14u8))
-        assert parse_theme_color("@White") == .Some(tui.Color.palette(15u8))
-        assert parse_theme_color("@ansi(208)") == .Some(tui.Color.palette(208u8))
-        assert parse_theme_color("@rgb(10, 20, 30)") == .Some(tui.Color.rgb(10u8, 20u8, 30u8))
-        assert parse_theme_color("saddlebrown") == .Some(tui.Color.rgb(139u8, 69u8, 19u8))
-        assert parse_theme_color("DodgerBlue") == .Some(tui.Color.rgb(30u8, 144u8, 255u8))
-        assert parse_theme_color("crimson") == .Some(tui.Color.rgb(220u8, 20u8, 60u8))
+        assert parse_theme_color("#12abEF") == .Some(ui.tokens.PackedColor.rgb(0x12u8, 0xabu8, 0xefu8))
+        assert parse_theme_color("@DarkRed") == .Some(ui.tokens.PackedColor.palette(1u8))
+        assert parse_theme_color("@dark_grey") == .Some(ui.tokens.PackedColor.palette(8u8))
+        assert parse_theme_color("@Cyan") == .Some(ui.tokens.PackedColor.palette(14u8))
+        assert parse_theme_color("@White") == .Some(ui.tokens.PackedColor.palette(15u8))
+        assert parse_theme_color("@ansi(208)") == .Some(ui.tokens.PackedColor.palette(208u8))
+        assert parse_theme_color("@rgb(10, 20, 30)") == .Some(ui.tokens.PackedColor.rgb(10u8, 20u8, 30u8))
+        assert parse_theme_color("saddlebrown") == .Some(ui.tokens.PackedColor.rgb(139u8, 69u8, 19u8))
+        assert parse_theme_color("DodgerBlue") == .Some(ui.tokens.PackedColor.rgb(30u8, 144u8, 255u8))
+        assert parse_theme_color("crimson") == .Some(ui.tokens.PackedColor.rgb(220u8, 20u8, 60u8))
         let (bad_c, bad_err) = parse_theme_color_diag("not-a-color")
         assert bad_c.is_none() && bad_err.len() > 0u64
 
@@ -1696,11 +1696,11 @@ test "cli_tui: Wave 1A TOML theme engine, built-ins, parent inheritance, cycle/d
         let loaded = load_theme_from_dir(themes_dir, "my-child", 10u64, true)
         assert loaded.name == "my-child"
         assert loaded.warnings.len() == 0u64
-        assert loaded.color(ThemeMeaning.AlertError) == tui.Color.rgb(0xffu8, 0x11u8, 0x22u8)
-        assert loaded.color(ThemeMeaning.Guidance) == tui.Color.palette(14u8)
-        assert loaded.color(ThemeMeaning.AlertInfo) == tui.Color.rgb(0x00u8, 0xffu8, 0x88u8) // inherited from my-parent
-        assert loaded.color(ThemeMeaning.Title) == tui.Color.rgb(255u8, 127u8, 80u8)        // coral from my-parent
-        assert loaded.color(ThemeMeaning.Base) == tui.Color.rgb(176u8, 196u8, 222u8)        // inherited from marine
+        assert loaded.color(ThemeMeaning.AlertError) == ui.tokens.PackedColor.rgb(0xffu8, 0x11u8, 0x22u8)
+        assert loaded.color(ThemeMeaning.Guidance) == ui.tokens.PackedColor.palette(14u8)
+        assert loaded.color(ThemeMeaning.AlertInfo) == ui.tokens.PackedColor.rgb(0x00u8, 0xffu8, 0x88u8) // inherited from my-parent
+        assert loaded.color(ThemeMeaning.Title) == ui.tokens.PackedColor.rgb(255u8, 127u8, 80u8)        // coral from my-parent
+        assert loaded.color(ThemeMeaning.Base) == ui.tokens.PackedColor.rgb(176u8, 196u8, 222u8)        // inherited from marine
 
         // max_depth=1 blocks child->parent->marine (depth 2 > 1) cleanly with warning
         let depth_lim = load_theme_from_dir(themes_dir, "my-child", 1u64, true)
@@ -1713,7 +1713,7 @@ test "cli_tui: Wave 1A TOML theme engine, built-ins, parent inheritance, cycle/d
         // Invalid color + unknown slot in debug=true records warnings without crashing
         let bad = load_theme_from_dir(themes_dir, "bad-colors", 10u64, true)
         assert bad.warnings.len() >= 2u64
-        assert bad.color(ThemeMeaning.AlertWarn) == tui.Color.default()
+        assert bad.color(ThemeMeaning.AlertWarn) == ui.tokens.PackedColor.default()
 
         // Missing theme file falls back cleanly to `(none)` with warning
         let missing = load_theme_from_dir(themes_dir, "does-not-exist", 10u64, true)
